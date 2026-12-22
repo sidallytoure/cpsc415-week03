@@ -11,6 +11,8 @@ Me, for this class: a support team would use something like it to route incoming
 - The message is given as a command-line argument, like last week's chat client.
 - The key comes from `OPENROUTER_API_KEY`; base URL and model from `CHAT_BASE_URL` and `CHAT_MODEL`.
 - `urgency` is `high` when something is broken right now; otherwise `medium` or `low`.
+- `reason` is one sentence; no word limit.
+- When a message fits two categories, the model picks the more likely one. `unknown` is only for messages that are not a support request.
 - If the model's reply is not valid JSON, is empty, or has a value outside the allowed sets, the program prints a clear error and exits. It does not guess or repair the reply.
 - Free OpenRouter models only; my key has a $5 limit and the account has no credits.
 
@@ -26,7 +28,6 @@ Me, for this class: a support team would use something like it to route incoming
 3. The five-case eval runs against two models and prints PASS or FAIL for each case plus a summary.
 
 ## Open questions
-- Should `reason` have a length limit, or is "one sentence" enough?
-- When the model is unsure between two categories, should it pick one or answer `unknown`?
+None. Resolved in review: `reason` is one sentence with no word limit; when unsure between two categories the model picks one rather than answering `unknown`.
 
-**Approved by:** <your name>, <date>
+**Approved by:** Abdel-Rhamane Sidally Touré, December 22, 2026
