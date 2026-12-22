@@ -1,0 +1,28 @@
+[
+  {
+    "message": "I was charged twice for my subscription this month. Can you refund the extra charge?",
+    "expected_category": ["billing"],
+    "purpose": "Clear billing case: a double charge."
+  },
+  {
+    "message": "Your app crashes every time I try to log in. I can't get into my account at all right now.",
+    "expected_category": ["technical"],
+    "expected_urgency": "high",
+    "purpose": "Clear technical case that is broken right now, so urgency must be high."
+  },
+  {
+    "message": "We're a team of 40 and thinking about upgrading. What does the business plan cost per seat?",
+    "expected_category": ["sales"],
+    "purpose": "Clear sales case: pricing for a larger plan."
+  },
+  {
+    "message": "The payment page shows an error when I click Pay, so I can't renew my subscription.",
+    "expected_category": ["billing", "technical"],
+    "purpose": "Ambiguous between billing and technical; either answer is accepted."
+  },
+  {
+    "message": "What's a good recipe for chocolate chip cookies?",
+    "expected_category": ["unknown"],
+    "purpose": "Not a support request at all; must be unknown."
+  }
+]
