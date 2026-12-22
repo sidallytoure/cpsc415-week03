@@ -13,20 +13,21 @@
   - `python3 classify.py "message"` prints the JSON object on one line, then `Model: … | Input tokens: … | Output tokens: …`.
   - `python3 eval.py` reads `cases.json` and prints one line per case and a summary line with cases passed and total tokens in and out.
   - Environment: `OPENROUTER_API_KEY`, `CHAT_BASE_URL`, `CHAT_MODEL`.
-  - `cases.json`: a list of `{ "message", "expected_category" (list of accepted values), "purpose" }`.
+  - `cases.json`: a list of `{ "message", "expected_category" (list of accepted values), "expected_urgency" (optional), "purpose" }`.
 - **Dependencies:** none outside the standard library.
 
 ## Behavior
-The five eval cases. Each checks `category` against the accepted values. Every case also requires a valid reply: JSON with all three fields, `urgency` in {low, medium, high}.
+The five eval cases. Each checks `category` against the accepted values; a case may also name a required `urgency` (`cases.json` field `expected_urgency`). Every case also requires a valid reply: JSON with all three fields, `urgency` in {low, medium, high}.
 
 1. **Billing:** a double charge on a card yields `billing`.
-2. **Technical:** an app that crashes on every login right now yields `technical` (and should be `high` urgency; recorded, but not a pass/fail condition).
+2. **Technical:** an app that crashes on every login right now yields `technical` with `high` urgency. Both must match for PASS.
 3. **Sales:** a question about pricing for a larger team plan yields `sales`.
 4. **Ambiguous:** a message that is both a billing and a technical problem (for example, the payment page errors so the customer cannot pay) accepts `billing` or `technical`.
 5. **Not a support request:** a message unrelated to the product (for example, a cookie recipe question) yields `unknown`.
 
 ## Failure handling
-- **Reply is not JSON**, including JSON wrapped in a code fence or with text around it: print `Error: model reply was not valid JSON` and the raw reply, exit 1. No repair. In the eval, that case is FAIL, and the runner continues to the next case.
+- **Code fence:** if the whole reply is one Markdown code fence (```` ```json … ``` ```` or ```` ``` … ``` ````), the fence is removed and the inside is parsed. This is the only cleanup.
+- **Reply is not JSON** after that, including JSON with other text around it: print `Error: model reply was not valid JSON` and the raw reply, exit 1. No repair. In the eval, that case is FAIL, and the runner continues to the next case.
 - **A field is missing, or a value is outside the allowed set** (for example `category: "refund"`): print an error naming the field and value, exit 1. Eval: FAIL.
 - **Empty reply** (content is `null` or blank, for example when reasoning used the whole output budget): print `Error: empty reply` with the token counts, exit 1. Eval: FAIL.
 - **Missing environment variable or no message argument:** clear error, exit 1, no API call.

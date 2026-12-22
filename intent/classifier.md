@@ -13,7 +13,7 @@ Me, for this class: a support team would use something like it to route incoming
 - `urgency` is `high` when something is broken right now; otherwise `medium` or `low`.
 - `reason` is one sentence; no word limit.
 - When a message fits two categories, the model picks the more likely one. `unknown` is only for messages that are not a support request.
-- If the model's reply is not valid JSON, is empty, or has a value outside the allowed sets, the program prints a clear error and exits. It does not guess or repair the reply.
+- If the model's reply is not valid JSON, is empty, or has a value outside the allowed sets, the program prints a clear error and exits. It does not guess or repair the reply, except that JSON wrapped in a Markdown code fence is accepted.
 - Free OpenRouter models only; my key has a $5 limit and the account has no credits.
 
 ## Not in scope
