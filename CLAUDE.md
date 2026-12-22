@@ -4,14 +4,12 @@
      Graded: does it reflect how the team actually works? -->
 
 ## What this repository is
-One paragraph. Link to the current `spec.md`.
+Week 3 lab: a command-line classifier for support messages that returns JSON (category, urgency, reason), with a five-case eval run on two models. Design: [spec.md](spec.md).
 
 ## Commands
 ```
-# build
-# test
-# run
-# lint
+python3 classify.py "message"   # run one message (needs OPENROUTER_API_KEY, CHAT_BASE_URL, CHAT_MODEL)
+python3 eval.py                 # run the five cases in cases.json
 ```
 
 ## Conventions

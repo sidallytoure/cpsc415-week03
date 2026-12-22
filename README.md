@@ -1,45 +1,57 @@
-# Artifact-chain template
+# Week 3: Support-message classifier with a five-case eval
 
-Starting point for major project submissions in CPSC 415 (AI Integration, Trinity College). Click **Use this template** on GitHub to create your own repository from it. Do not fork.
+`classify.py` sends one customer-support message to a model and prints JSON with `category` (billing, technical, sales, unknown), `urgency` (low, medium, high), and a one-sentence `reason`. `eval.py` runs it on the five cases in `cases.json` and prints PASS or FAIL per case. Chain: [intent](intent/classifier.md) → [spec](spec.md). Results: [CHECKS.md](CHECKS.md).
 
-The course follows Anthropic's [AI-Native SDLC Playbook](https://claude.com/blog/the-ai-native-sdlc-playbook): every stage of the work leaves a short, version-controlled artifact. The agent writes most of the code. You decide what gets built, steer, verify, and explain every choice. These files are how you prove you understood what the agent built.
+## How to run
 
-## Early labs
+Python 3.12+, standard library only.
 
-Week 1 uses the minimal repository described in the course handout. Later introductory labs complete only the stages assigned so far. This template describes the full chain for team projects and the final portfolio; it does not require unintroduced artifacts in Week 1. Project languages are chosen and justified, with one separate guided exercise in an unfamiliar language.
+```zsh
+read -s "OPENROUTER_API_KEY?Paste your OpenRouter key (hidden): "
+export OPENROUTER_API_KEY
+export CHAT_BASE_URL=https://openrouter.ai/api/v1
+export CHAT_MODEL="nvidia/nemotron-3-ultra-550b-a55b:free"
 
-## The chain
+python3 classify.py "I was charged twice this month"   # one message
+python3 eval.py                                         # the five cases
+```
 
-| Stage | File | Written by | Approved by |
+Change only `CHAT_MODEL` to compare models. A bad reply (not JSON, empty, a missing field, or a value outside the allowed sets) prints `Error: ...` and exits 1; in the eval it counts as FAIL and the run continues.
+
+## The five cases
+
+| # | Message (short) | Accepts | What it catches |
 |---|---|---|---|
-| Plan | `intent/<name>.md` | The agent, after interviewing you | You |
-| Design | `spec.md` | The agent, from the approved intent | You, against the intent |
-| Build | `plan.md`, then code on a branch | The agent | You, before any code |
-| Test | tests, lint, CI | The agent | You confirm the loop actually ran |
-| Deploy | a pull request reviewed against `REVIEW.md` | A separate reviewing agent | You merge |
-| Maintain | a new `intent/<name>.md` | Triggered by a bug, a ticket, or a model change | You triage |
+| 1 | Charged twice, wants a refund | billing | A clear billing case is recognized |
+| 2 | App crashes on every login right now | technical + `high` | Clear technical case, and that "broken right now" gives high urgency |
+| 3 | Team of 40 asking business-plan pricing | sales | A clear sales case is not mistaken for billing |
+| 4 | Payment page errors, can't renew | billing or technical | A message that fits two categories still gets one valid answer |
+| 5 | Cookie recipe question | unknown | The model does not force a non-support message into a category |
 
-`CLAUDE.md` and `REVIEW.md` travel with the repo and are graded artifacts.
+## Two models compared
 
-## Rules that are graded
+| Model | Passed | Failed | Tokens in / out |
+|---|---|---|---|
+| `nvidia/nemotron-3.5-lightning:free` | 4/5 (twice) | Case 4: empty reply, all 1000 output tokens spent on hidden reasoning | 560 / 2842, then 560 / 2587 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | 5/5 | — | 701 / 665 |
 
-- Intent and spec exist before code. Plan is approved before implementation. The commit history shows it.
-- One pull request per feature, from a branch, reviewed before merge. Do not commit to `main` directly after the first commit.
-- `spec.md` states the **language** and the **model** for each component and why.
-- `ANNOTATION.md` answers the four questions for the finished project.
-- No secrets in the repo. `.claude/settings.local.json` and `.env` are ignored; the `.example` file shows the shape.
+Both models gave the same answers on cases 1, 2, 3, and 5. On the ambiguous case 4, lightning used its whole output budget without answering, in both runs, while ultra answered `technical/high` and used about a quarter as many output tokens over the full eval. These are observations from three runs, not a benchmark.
 
-## Submitting
+The class models were not used: my OpenRouter account has no purchased credits, so all runs used free models (cost $0).
 
-Tag the commit you are submitting and put the repository URL plus the tag on Moodle:
+## Corrections I made
 
+- **Intent:** resolved the two open questions: `reason` is one sentence with no word limit, and when a message fits two categories the model picks one instead of answering `unknown`.
+- **Spec:** the draft treated JSON wrapped in a Markdown code fence as invalid. The agent pointed out that many models wrap JSON that way, and I changed it to accept one fence around the whole reply, since rejecting it would fail answers that were otherwise correct. I also made case 2 require `high` urgency, because "high when something is broken right now" is a rule from my intent and should be checked, not just recorded. I updated the intent to match the fence change so the two do not disagree.
+
+## One line I can explain
+
+```python
+text = text[3:-3].strip()
 ```
-git tag tp1-submitted
-git push origin tp1-submitted
-```
 
-Tags the course uses: `intent-spec`, `tp1-submitted`, `tp2-submitted`, `portfolio-final`.
+In `parse_reply` in `classify.py`: if the whole reply starts and ends with three backticks, this slices them off (`[3:-3]` drops the first three and last three characters) and trims whitespace, leaving what was inside the fence. The next lines drop a leading `json` language tag, and then `json.loads(text)` parses it. Anything else around the JSON is not cleaned up, so "Here you go: {...}" is still an error.
 
-## Running the agent
+## Harness
 
-Copy `.claude/settings.local.json.example` to `.claude/settings.local.json` and fill in your OpenRouter key and model slugs, or use the `orclaude` launcher from the [course repository](https://github.com/kousen/ai-integration-course/tree/main/scripts).
+Coding agent: Claude Code (Claude Opus 5.5) in VS Code, not `orclaude`. The eval runs were made by the agent with my key.
